@@ -387,21 +387,32 @@
          卡片重复一遍只会把网格撑回长条）
      · 底部「战备采购 / 部署行动」吸底，滚到哪儿都能按
    ================================================================ */
-.bz-grid2,.bz-grid3{display:grid;gap:7px;margin-bottom:12px}
+.bz-grid2,.bz-grid3,.bz-grid4{display:grid;gap:7px;margin-bottom:10px}
 .bz-grid2{grid-template-columns:1fr 1fr}
 .bz-grid3{grid-template-columns:repeat(3,1fr)}
+/* 4.1.5：行动地点由 2×2 改成一行 4 张 —— 部署页首屏只留地点/难度/开打，
+   2×2 会把难度和主按钮顶到折叠线以下 */
+.bz-grid4{grid-template-columns:repeat(4,1fr)}
+
+@media (max-width:600px){.bz-grid4{grid-template-columns:1fr 1fr}}
 /* 网格里的小卡改成竖排：图标 / 名称 / 备注三行，比横排长条矮一半 */
-.bz-grid2 .menu-li,.bz-grid3 .menu-li{
+.bz-grid2 .menu-li,.bz-grid3 .menu-li,.bz-grid4 .menu-li{
   width:100%;flex-direction:column;align-items:flex-start;gap:2px;
   padding:9px 10px;text-align:left;min-width:0}
-.bz-grid2 .menu-li .e,.bz-grid3 .menu-li .e{
+.bz-grid2 .menu-li .e,.bz-grid3 .menu-li .e,.bz-grid4 .menu-li .e{
   font-size:var(--fs-lg);width:auto;text-align:left;line-height:1.1;margin-bottom:1px}
-.bz-grid2 .menu-li .tx,.bz-grid3 .menu-li .tx{
+.bz-grid2 .menu-li .tx,.bz-grid3 .menu-li .tx,.bz-grid4 .menu-li .tx{
   width:100%;font-size:var(--fs-sm);font-weight:700;line-height:1.28;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bz-grid2 .menu-li .d,.bz-grid3 .menu-li .d{
+.bz-grid2 .menu-li .d,.bz-grid3 .menu-li .d,.bz-grid4 .menu-li .d{
   font-size:var(--fs-2xs);line-height:1.35;margin-top:1px;width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 4.1.5：窄屏三列卡只有 ~95px 文字宽度，难度卡那行「估值 / 奖章 / 门票」
+   写满会被省略号吃掉最后一段（正好是入场经费）。窄屏改成允许折行，
+   宁可卡片高一行，也不让价格消失。 */
+@media (max-width:600px){
+  .bz-grid3 .menu-li .d{white-space:normal;overflow:visible;text-overflow:clip}
+}
 /* 携带中的装备：整张卡片点亮，扫一眼就知道带了哪几件 */
 .bz-grid3 .menu-li.on{
   background:linear-gradient(180deg,rgba(52,199,123,.20),rgba(52,199,123,.08));
@@ -521,6 +532,15 @@
 .menu-li .e{font-size:var(--fs-2xl);width:1.3em;text-align:center;flex:none;line-height:1}
 .menu-li .tx{min-width:0;flex:1}
 .menu-li .d{color:#9cc0e0;font-size:var(--fs-xs);font-weight:600;margin-top:2px;line-height:1.4}
+/* ☰ 菜单搜索（4.1.8）：功能项 20+ 条，手机上要滚两三屏才找得到低频入口。
+   输入即筛；隐藏只加 .hide，不动 DOM 顺序，清空后原样回来。 */
+.menu-q{width:100%;margin:6px 0 10px;padding:10px 13px;border-radius:12px;
+  border:1px solid rgba(234,244,255,.16);background:rgba(255,255,255,.06);
+  color:#eaf4ff;font-size:var(--fs-md);font-family:inherit;font-weight:600;
+  -webkit-appearance:none;appearance:none}
+.menu-q::placeholder{color:#7d94ab;font-weight:500}
+.menu-q:focus{outline:none;border-color:rgba(255,215,106,.55);background:rgba(255,255,255,.09)}
+.menu-li.hide{display:none}
 
 /* 稀有度徽标（烽火物资） */
 .rar{display:inline-block;border-radius:999px;padding:2px 9px;font-size:var(--fs-xs);

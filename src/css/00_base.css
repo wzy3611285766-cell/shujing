@@ -171,8 +171,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2a;
     "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;
   font-size:var(--fs-md);
   touch-action:pan-y;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
-/* 世界地图的手势由 canvas 自己的 touch-action:none 挡住，不必再罩一层 */
-#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;
+/* 世界地图的手势由 canvas 自己的 touch-action:none 挡住，不必再罩一层。
+   未发布版：overflow 从 hidden 改成 clip —— hidden 仍是"可编程滚动的容器"，
+   而战场上的实体层（.ent）会甩到屏幕右侧之外，把 #app 的可滚宽度撑到
+   世界宽度；面板一开，浏览器为了露出某个元素顺手把 #app 横向滚了 33~42px，
+   于是整块面板连带地图一起左移、左右两边被裁掉（实测撤离结算页最明显）。
+   clip 不产生滚动容器，从根上堵住这条；老浏览器不认 clip 时退回 hidden。 */
+#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;overflow:clip;
   touch-action:pan-y;overscroll-behavior:none}
 /* 世界层那两块画布自己吃手势（摇杆要靠它拖）。
    ⚠️ 这条以前是 `canvas{...}` 按元素名写的 —— 面板里的画布（战术地图 #tacCv）
@@ -263,6 +268,13 @@ body.upbar-on #modal{top:var(--upH)}
 /* 4.1.7 金色收敛：结晶是**状态**不是**动作**，用冷白。
    金色从这一版起只留给"此刻能按下去的那一下"（主按钮 / 互动键 / 选中的页签）。 */
 #crystalChip{color:#eaf4ff;font-variant-numeric:tabular-nums;flex:none}
+/* 未发布版：信号值不许被挤掉。战斗里「常规 · 信…」这种省略号等于把血量藏起来 ——
+   这一格是状态读数，不是可牺牲的装饰，宽度锁死在内容上；
+   位置 / 背包那两格本来就有省略号兜底，让它们去让位。 */
+#diffChip{flex:none}
+/* 窄屏顶栏三格放不下「分区 + 栅格」：栅格坐标是给报点用的，手机上先让位，
+   留完整的分区名（信号、背包同理都不许被省略号吃掉）。 */
+@media (max-width:600px){#regionChip .gd{display:none}}
 /* ---- iOS 玻璃胶囊按钮（.btn 族，照搬工作台）----
    结构 = 半透明玻璃底面 + backdrop 模糊 + 发丝描边 + 顶部高光 + 镜面渐变层
    按下 = 轻微缩小 + 下沉内阴影 + 高光收敛（iOS 的「压下去」） */

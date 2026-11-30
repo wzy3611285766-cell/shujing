@@ -16,8 +16,12 @@ function updateHudBlaze(){
   const poi=active?blazePoiAt(state.x,state.y):null;
   const gd =active?blazeGridOf(state.x,state.y):'';
   const here=poi?(poi.e+' '+poi.n):(site.emoji+' '+site.name);
+  /* 分隔符用空格而不是「 · 」：上面注释里写的报点格式就是「主机房 C4」，
+     竖屏顶栏三格加起来本来就差 10px —— 中间那个点正好吃掉栅格坐标。
+     栅格坐标另包一层 .gd：手机上整行实在放不下，就只留分区名
+     （地图上本来也有「主机房」的标签），不至于把名字也截成「主机…」。 */
   setH($('regionChip'), '<i class="ic" data-ico="pin"></i><span class="txt">'+
-    (active?esc(here+(gd?' · '+gd:'')):'行动基地')+'</span>');
+    (active?esc(here)+'<span class="gd">'+esc(gd?' '+gd:'')+'</span>':'行动基地')+'</span>');
   $('regionChip').style.color=active?site.color:'#9cc0e0';
 
   setH($('diffChip'), '<span class="txt">'+
@@ -25,12 +29,15 @@ function updateHudBlaze(){
   $('diffChip').style.color=active&&diff.id>=3?'#ffb0b0':'';
 
   /* 局中这一格显示「背包」：几件 / 几格，以及这批东西能卖多少。
-     烽火里不掉结晶，钱只能活着回基地、去交易站卖了东西才有。 */
+     烽火里不掉结晶，钱只能活着回基地、去交易站卖了东西才有。
+     未发布版：竖屏顶栏只有 390px，原来写成「7/20 · 5件 · 240」，
+     三格互相挤，把「常规 · 信号 4」挤成省略号 —— 信号才是战斗中要一直看的那一个。
+     件数与格数在这里几乎总是同量级，删掉「N件」，价值补个 🪙 就够了。 */
   if(active){
     const bg=BZ.bag||[];
     const v=bg.reduce((a,b)=>a+b.val,0);
     setH($('crystalChip'), '<i class="ic" data-ico="bag"></i><span class="mono">'+blazeBagUsed(bg)+'</span>/'+
-      blazeBagCap()+'<span style="opacity:.65"> · '+bg.length+'件 · '+v+'</span>');
+      blazeBagCap()+'<span style="opacity:.65"> · '+v+'🪙</span>');
   }else{
     setH($('crystalChip'), '<i class="ic" data-ico="coin"></i><span class="mono">'+(BLAZE_STATE.crystals|0)+'</span>');
   }

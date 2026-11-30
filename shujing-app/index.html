@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0d1b2a">
 <title>数境：搜打撤</title>
 <!-- 版本历史已外置：完整记录见根目录 CHANGELOG.md -->
-<!-- build: v4.1.7 · 2026-11-08 10:02 · 源码摘要 86a79a27 · 72 个模块 -->
+<!-- build: v4.1.7 · 2026-11-30 13:17 · 源码摘要 00e31ace · 72 个模块 -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -184,8 +184,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2a;
     "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;
   font-size:var(--fs-md);
   touch-action:pan-y;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
-/* 世界地图的手势由 canvas 自己的 touch-action:none 挡住，不必再罩一层 */
-#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;
+/* 世界地图的手势由 canvas 自己的 touch-action:none 挡住，不必再罩一层。
+   未发布版：overflow 从 hidden 改成 clip —— hidden 仍是"可编程滚动的容器"，
+   而战场上的实体层（.ent）会甩到屏幕右侧之外，把 #app 的可滚宽度撑到
+   世界宽度；面板一开，浏览器为了露出某个元素顺手把 #app 横向滚了 33~42px，
+   于是整块面板连带地图一起左移、左右两边被裁掉（实测撤离结算页最明显）。
+   clip 不产生滚动容器，从根上堵住这条；老浏览器不认 clip 时退回 hidden。 */
+#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;overflow:clip;
   touch-action:pan-y;overscroll-behavior:none}
 /* 世界层那两块画布自己吃手势（摇杆要靠它拖）。
    ⚠️ 这条以前是 `canvas{...}` 按元素名写的 —— 面板里的画布（战术地图 #tacCv）
@@ -276,6 +281,13 @@ body.upbar-on #modal{top:var(--upH)}
 /* 4.1.7 金色收敛：结晶是**状态**不是**动作**，用冷白。
    金色从这一版起只留给"此刻能按下去的那一下"（主按钮 / 互动键 / 选中的页签）。 */
 #crystalChip{color:#eaf4ff;font-variant-numeric:tabular-nums;flex:none}
+/* 未发布版：信号值不许被挤掉。战斗里「常规 · 信…」这种省略号等于把血量藏起来 ——
+   这一格是状态读数，不是可牺牲的装饰，宽度锁死在内容上；
+   位置 / 背包那两格本来就有省略号兜底，让它们去让位。 */
+#diffChip{flex:none}
+/* 窄屏顶栏三格放不下「分区 + 栅格」：栅格坐标是给报点用的，手机上先让位，
+   留完整的分区名（信号、背包同理都不许被省略号吃掉）。 */
+@media (max-width:600px){#regionChip .gd{display:none}}
 /* ---- iOS 玻璃胶囊按钮（.btn 族，照搬工作台）----
    结构 = 半透明玻璃底面 + backdrop 模糊 + 发丝描边 + 顶部高光 + 镜面渐变层
    按下 = 轻微缩小 + 下沉内阴影 + 高光收敛（iOS 的「压下去」） */
@@ -890,21 +902,32 @@ body.pc #stick.active{opacity:1}
          卡片重复一遍只会把网格撑回长条）
      · 底部「战备采购 / 部署行动」吸底，滚到哪儿都能按
    ================================================================ */
-.bz-grid2,.bz-grid3{display:grid;gap:7px;margin-bottom:12px}
+.bz-grid2,.bz-grid3,.bz-grid4{display:grid;gap:7px;margin-bottom:10px}
 .bz-grid2{grid-template-columns:1fr 1fr}
 .bz-grid3{grid-template-columns:repeat(3,1fr)}
+/* 4.1.5：行动地点由 2×2 改成一行 4 张 —— 部署页首屏只留地点/难度/开打，
+   2×2 会把难度和主按钮顶到折叠线以下 */
+.bz-grid4{grid-template-columns:repeat(4,1fr)}
+
+@media (max-width:600px){.bz-grid4{grid-template-columns:1fr 1fr}}
 /* 网格里的小卡改成竖排：图标 / 名称 / 备注三行，比横排长条矮一半 */
-.bz-grid2 .menu-li,.bz-grid3 .menu-li{
+.bz-grid2 .menu-li,.bz-grid3 .menu-li,.bz-grid4 .menu-li{
   width:100%;flex-direction:column;align-items:flex-start;gap:2px;
   padding:9px 10px;text-align:left;min-width:0}
-.bz-grid2 .menu-li .e,.bz-grid3 .menu-li .e{
+.bz-grid2 .menu-li .e,.bz-grid3 .menu-li .e,.bz-grid4 .menu-li .e{
   font-size:var(--fs-lg);width:auto;text-align:left;line-height:1.1;margin-bottom:1px}
-.bz-grid2 .menu-li .tx,.bz-grid3 .menu-li .tx{
+.bz-grid2 .menu-li .tx,.bz-grid3 .menu-li .tx,.bz-grid4 .menu-li .tx{
   width:100%;font-size:var(--fs-sm);font-weight:700;line-height:1.28;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bz-grid2 .menu-li .d,.bz-grid3 .menu-li .d{
+.bz-grid2 .menu-li .d,.bz-grid3 .menu-li .d,.bz-grid4 .menu-li .d{
   font-size:var(--fs-2xs);line-height:1.35;margin-top:1px;width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 4.1.5：窄屏三列卡只有 ~95px 文字宽度，难度卡那行「估值 / 奖章 / 门票」
+   写满会被省略号吃掉最后一段（正好是入场经费）。窄屏改成允许折行，
+   宁可卡片高一行，也不让价格消失。 */
+@media (max-width:600px){
+  .bz-grid3 .menu-li .d{white-space:normal;overflow:visible;text-overflow:clip}
+}
 /* 携带中的装备：整张卡片点亮，扫一眼就知道带了哪几件 */
 .bz-grid3 .menu-li.on{
   background:linear-gradient(180deg,rgba(52,199,123,.20),rgba(52,199,123,.08));
@@ -1024,6 +1047,15 @@ body.pc #stick.active{opacity:1}
 .menu-li .e{font-size:var(--fs-2xl);width:1.3em;text-align:center;flex:none;line-height:1}
 .menu-li .tx{min-width:0;flex:1}
 .menu-li .d{color:#9cc0e0;font-size:var(--fs-xs);font-weight:600;margin-top:2px;line-height:1.4}
+/* ☰ 菜单搜索（4.1.8）：功能项 20+ 条，手机上要滚两三屏才找得到低频入口。
+   输入即筛；隐藏只加 .hide，不动 DOM 顺序，清空后原样回来。 */
+.menu-q{width:100%;margin:6px 0 10px;padding:10px 13px;border-radius:12px;
+  border:1px solid rgba(234,244,255,.16);background:rgba(255,255,255,.06);
+  color:#eaf4ff;font-size:var(--fs-md);font-family:inherit;font-weight:600;
+  -webkit-appearance:none;appearance:none}
+.menu-q::placeholder{color:#7d94ab;font-weight:500}
+.menu-q:focus{outline:none;border-color:rgba(255,215,106,.55);background:rgba(255,255,255,.09)}
+.menu-li.hide{display:none}
 
 /* 稀有度徽标（烽火物资） */
 .rar{display:inline-block;border-radius:999px;padding:2px 9px;font-size:var(--fs-xs);
@@ -24185,7 +24217,7 @@ function blazeFinish(ok,reason){
       · 累计撤离 ${BLAZE_STATE.bstat.exfil|0} 次 / 阵亡 ${BLAZE_STATE.bstat.wipe|0} 次
     </div>
     <div class="row bz-foot">
-      ${ok&&bag.length?`<button class="btn" id="trade">💱 去交易站卖掉</button>`:''}
+      ${ok&&bag.length?`<button class="btn" id="trade">💱 去卖货</button>`:''}
       <button class="btn" id="again">🚀 再部署一次</button>
       <button class="btn primary" id="home">🎖️ 回基地</button>
     </div>`);
@@ -24311,8 +24343,12 @@ function updateHudBlaze(){
   const poi=active?blazePoiAt(state.x,state.y):null;
   const gd =active?blazeGridOf(state.x,state.y):'';
   const here=poi?(poi.e+' '+poi.n):(site.emoji+' '+site.name);
+  /* 分隔符用空格而不是「 · 」：上面注释里写的报点格式就是「主机房 C4」，
+     竖屏顶栏三格加起来本来就差 10px —— 中间那个点正好吃掉栅格坐标。
+     栅格坐标另包一层 .gd：手机上整行实在放不下，就只留分区名
+     （地图上本来也有「主机房」的标签），不至于把名字也截成「主机…」。 */
   setH($('regionChip'), '<i class="ic" data-ico="pin"></i><span class="txt">'+
-    (active?esc(here+(gd?' · '+gd:'')):'行动基地')+'</span>');
+    (active?esc(here)+'<span class="gd">'+esc(gd?' '+gd:'')+'</span>':'行动基地')+'</span>');
   $('regionChip').style.color=active?site.color:'#9cc0e0';
 
   setH($('diffChip'), '<span class="txt">'+
@@ -24320,12 +24356,15 @@ function updateHudBlaze(){
   $('diffChip').style.color=active&&diff.id>=3?'#ffb0b0':'';
 
   /* 局中这一格显示「背包」：几件 / 几格，以及这批东西能卖多少。
-     烽火里不掉结晶，钱只能活着回基地、去交易站卖了东西才有。 */
+     烽火里不掉结晶，钱只能活着回基地、去交易站卖了东西才有。
+     未发布版：竖屏顶栏只有 390px，原来写成「7/20 · 5件 · 240」，
+     三格互相挤，把「常规 · 信号 4」挤成省略号 —— 信号才是战斗中要一直看的那一个。
+     件数与格数在这里几乎总是同量级，删掉「N件」，价值补个 🪙 就够了。 */
   if(active){
     const bg=BZ.bag||[];
     const v=bg.reduce((a,b)=>a+b.val,0);
     setH($('crystalChip'), '<i class="ic" data-ico="bag"></i><span class="mono">'+blazeBagUsed(bg)+'</span>/'+
-      blazeBagCap()+'<span style="opacity:.65"> · '+bg.length+'件 · '+v+'</span>');
+      blazeBagCap()+'<span style="opacity:.65"> · '+v+'🪙</span>');
   }else{
     setH($('crystalChip'), '<i class="ic" data-ico="coin"></i><span class="mono">'+(BLAZE_STATE.crystals|0)+'</span>');
   }
@@ -24717,6 +24756,10 @@ function blazeLockRoomCount(diffId){
   return clamp(1+(d>=2?1:0)+(deptLevel('cmd')>=3?1:0),0,7);
 }
 
+/* 部署页「更多设置」是否展开（携带物资 / 入局条件 / 战场参数）。
+   4.1.5：首屏只留地点 + 难度 + 开打，其余折叠；展开状态跨重渲染保留。 */
+var blazeMoreOpen=false;
+
 function blazeRenderLobby(){
   const pick=BLAZE_STATE.pick||{site:'math',diff:1};
   const site=BLAZE_SITE_OF[pick.site]||BLAZE_SITES[0];
@@ -24748,23 +24791,28 @@ function blazeRenderLobby(){
 
   const body = blazeLobbyTab===0 ? `
     <div class="sub" style="margin-bottom:8px">选择行动地点</div>
-    <div class="bz-grid2">
+    <div class="bz-grid4">
       ${BLAZE_SITES.map(s=>`<button class="menu-li" id="bs_${s.id}" title="${esc(s.brief)}"
         style="${s.id===pick.site?'border-color:'+s.color+';background:rgba(255,255,255,.12)':''}">
         <span class="e">${s.emoji}</span>
         <span class="tx">${esc(s.name)}</span>
         <div class="d">${esc(s.sub)}</div></button>`).join('')}
     </div>
-    <div class="sub" style="margin-bottom:8px">选择难度</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+      <span style="width:76px;flex:none"></span>
+      <div class="sub" style="flex:1;margin:0">选择难度</div>
+      <button class="btn" id="bzmore" style="width:76px;flex:none;font-size:var(--fs-2xs);padding:4px 6px">
+        ${blazeMoreOpen?'▴ 收起':'⚙️ 更多'}</button>
+    </div>
     <div class="bz-grid3">
       ${BLAZE_DIFF.map(d=>`<button class="menu-li" id="bd_${d.id}" title="${esc(d.desc)}"
         style="${d.id===pick.diff?'background:linear-gradient(180deg,rgba(255,215,106,.22),rgba(255,215,106,.10));box-shadow:var(--gb-edge-hi),0 0 0 .5px rgba(255,215,106,.55),var(--gb-drop)':''}">
         <span class="e">${d.emoji}</span>
         <span class="tx">${esc(d.name)}</span>
-        <div class="d" style="color:#ffd76a">估值 ×${d.mul}</div>
-        <div class="d">🎖️${d.req} · 🎟️${d.fee}🪙</div>
+        <div class="d" style="color:#ffd76a">估值 ×${d.mul} · 🎖️${d.req} · 🎟️${d.fee}🪙</div>
         <div class="d">📦${d.crates} 👾${d.patrols} 📶${d.sig}</div></button>`).join('')}
     </div>
+    ${blazeMoreOpen?`
     <div class="sub" style="margin-bottom:8px">携带物资
       <span style="opacity:.7">（带出去就没了）</span>
       ${naked?'<span style="color:#ffd76a">（🪖 跑刀中，本次一件都不带）</span>':''}</div>
@@ -24829,9 +24877,11 @@ function blazeRenderLobby(){
         ${perk.length?'<br>携带加成：<b style="color:#b9f2d3">'+perk.join(' · ')+'</b>':''}
       </div>
     </div>
+    `:''}
     <div class="row bz-foot">
+      <button class="btn" id="close" style="flex:0 0 62px;font-size:var(--fs-xs)">关闭</button>
       <button class="btn" id="shop">🏪 战备采购</button>
-      <button class="btn primary" id="go" ${entReady?'':'disabled title="入局条件不满足"'}>🚀 部署行动</button>
+      <button class="btn primary" id="go"${entReady?'':' data-naked="1"'}>${entReady?'🚀 部署行动':'🪖 免费跑刀进图'}</button>
     </div>`
 
   : blazeLobbyTab===1 ? `
@@ -24930,7 +24980,7 @@ function blazeRenderLobby(){
           <span style="font-size:var(--fs-lg);line-height:1.1">${x[0]}</span>${x[1]}</button>`).join('')}
     </div>
     ${body}
-    <div class="row"><button class="btn" id="close">关闭</button></div>`);
+    ${blazeLobbyTab===0?'':'<div class="row"><button class="btn" id="close">关闭</button></div>'}`);
 
   const re=()=>{audioKick();blazeRenderLobby();};
   BLAZE_SITES.forEach(s=>{const b=$('bs_'+s.id);if(b)b.onclick=()=>{audioKick();BLAZE_STATE.pick.site=s.id;save();re();};});
@@ -25069,18 +25119,50 @@ function blazeRenderLobby(){
     },re);
   };
   $('close').onclick=()=>{closePanel();if(!BZ.active&&CUR===BLAZE)flashQuest(true);};
+  const bm=$('bzmore');
+  if(bm)bm.onclick=()=>{audioKick();blazeMoreOpen=!blazeMoreOpen;re();};
   const go=$('go');
   if(go)go.onclick=()=>{
     audioKick();
+    /* 入局条件不满足时，主按钮不再是灰的「部署行动」，而是「免费跑刀进图」：
+       新号没钱没装备，不该卡在一个点不动的按钮上。
+       跑刀只够进常规场，所以顺手把难度切到 id=1。 */
+    if(go.dataset.naked==='1'){
+      BLAZE_STATE.naked=true;
+      if(!BLAZE_STATE.pick)BLAZE_STATE.pick={site:'math',diff:1};
+      BLAZE_STATE.pick.diff=1;
+      save();
+    }
     closePanel();
     blazeDeploy();
   };
 }
 
 function blazeIntroHtml(){
+  /* 4.1.5：开场说明从 12 条压到 3 条 —— 原来的一屏半把「进入基地」
+     顶到了一屏之外，新玩家还没开打先读 1500 字。
+     完整规则一条没丢，全搬到 blazeManualHtml()（☰ 菜单 → 烽火手册）。 */
   return `
     <h2>🔥 烽火地带</h2>
     <div class="sub">搜刮 · 交火 · 活着撤离</div>
+    <div class="it-list">
+      <div class="il">🎯 <b>目标</b>：走到 📦 物资箱答题搜刮，再从 🚁 撤离点活着走出去 ——
+        <b>只有撤离成功，战利品才入账</b></div>
+      <div class="il">📶 <b>答错有代价</b>：触发警报、背包还可能掉一件、信号值 -1，归零直接被淘汰</div>
+      <div class="il">🪖 <b>首局怎么开</b>：没钱没装备也能玩 —— 基地主按钮会变成
+        <b style="color:#ffd76a">「免费跑刀进图」</b>，免行动经费，只进常规场</div>
+    </div>
+    <div class="center" style="font-size:var(--fs-xs);color:#9cc0e0;margin:10px 0 4px;line-height:1.62">
+      其余规则不用现在读：进图会边走边教，完整说明在 ☰ 菜单 →「🔥 烽火手册」</div>
+    <div class="row"><button class="btn primary" id="go">进入基地</button></div>`;
+}
+
+/* 完整手册：原版 12 条说明原样保留（内容一条不丢），
+   只是不再挡在新玩家进图之前。入口：☰ 菜单 → 烽火手册。 */
+function blazeManualHtml(){
+  return `
+    <h2>🔥 烽火手册</h2>
+    <div class="sub">完整规则 · 随时可查</div>
     <div class="it-list"><div class="il">🎖️ <b>基地</b>：走进 🎖️ 指挥部，选行动地点与难度</div><div class="il">🗺️ <b>战场</b>：边界不规则，外面是焦土禁区；建筑能进、墙穿不过、岩石挡路</div><div class="il">🔑 <b>房卡</b>：部分房间门被焊死，先在「🏪 战备采购」买卡、部署时勾选携带</div><div class="il">🗺️ <b>四个行动地点</b>：📐 零点演算场 · ⚡ 长弓变电站 · 🔥 灰烬精炼厂 · 🌿 静默培养区</div><div class="il">🎚️ <b>三档难度</b>：🟢 常规 ×1 · 🟡 中档 ×2 · 🔴 高考 ×4（物资估值倍率）</div><div class="il">🎖️ <b>入局条件</b>：战备值达标 + 交<b>行动经费</b>才放你上机 ——
       <b style="color:#ffd76a">${BLAZE_DIFF.map(d=>d.emoji+d.name+' 🎖️'+d.req+' · 🎟️'+d.fee+'🪙').join('　')}</b></div><div class="il">🪖 <b>跑刀</b>：没钱可以光着进去捡垃圾 —— 免票，但估值 ×${BLAZE_NAKED_MUL}、
       阵亡<b>零保底</b>、信号值 -1，而且<b>只够进常规场</b></div><div class="il">🔍 <b>搜</b>：走到 📦 物资箱答题，答对开出<b>物资</b>，
@@ -25090,7 +25172,7 @@ function blazeIntroHtml(){
       花哈夫币 + 上缴稀有物资升级（卖光了就没材料了）</div><div class="il">⚠️ <b>核心规则</b>：战利品只有<b>活着走出去</b>才入账，<b>卖掉了</b>才变成钱</div><div class="il">💱 <b>上缴</b>：仓库结晶可以转回闯关模式花</div><div class="il">🔀 <b>切模式</b>：顶部「⚔️ 闯关」回去刷题，三个模式进度分开保存
     ${IS_PC?`</div><div class="il">⌨️ <b style="color:#ffd76a">电脑端</b>：WASD 移动 · Shift 疾跑 · 点地图自动走 ·
       E 互动 · 1~4 选选项 · H 查全部键位`:''}</div></div>
-    <div class="row"><button class="btn primary" id="go">进入基地</button></div>`;
+    <div class="row"><button class="btn primary" id="ok">关闭</button></div>`;
 }
 
 /* =========================================================
@@ -25512,8 +25594,10 @@ function showMenu(){
   openPanel(`
     <h2>☰ 菜单</h2>
     <div class="sub">${head}${verTag}</div>
+    <input id="mq" class="menu-q" type="search" placeholder="🔍 搜索功能：错题 / 公式 / 存档 / 全屏…"
+      autocomplete="off" spellcheck="false" enterkeyhint="go">
     ${showWb&&dueN?`<div class="menu-list" style="margin-bottom:12px">${mWbHtml}</div>`:''}
-    <div class="sub" style="text-align:left;margin:2px 0 8px">切换世界（四个模式进度分开存）</div>
+    <div class="sub" id="mWorldSub" style="text-align:left;margin:2px 0 8px">切换世界（四个模式进度分开存）</div>
     <div class="menu-list" style="margin-bottom:14px">${wlist}</div>
     <div class="menu-list">
       <button class="menu-li" id="mDex"><span class="e">${dE}</span>
@@ -25536,6 +25620,8 @@ function showMenu(){
       ${showWb&&!dueN?mWbHtml:''}
       ${!bz?`<button class="menu-li" id="mFormula"><span class="e">📐</span>
         <span class="tx">公式速查<div class="d">十四个域的核心公式，考前扫一眼</div></span></button>`:''}
+      ${bz?`<button class="menu-li" id="mManual"><span class="e">📖</span>
+        <span class="tx">烽火手册<div class="d">完整规则：入局条件 · 跑刀 · 信号 · 背包 · 撤离 · 特勤处</div></span></button>`:''}
       ${bz?`<button class="menu-li" id="mTac"><span class="e">🗺️</span>
         <span class="tx">战术地图<div class="d">整张战场平面图：分区 · 道路 · 撤离点 · 搜刮进度</div></span></button>`:''}
       ${bz?`<button class="menu-li" id="mClean"><span class="e">🎛️</span>
@@ -25567,9 +25653,43 @@ function showMenu(){
       <button class="menu-li" id="mFps"><span class="e">${fpsOn?'📊':'📉'}</span>
         <span class="tx">帧率角标：${fpsOn?'开':'关'}<div class="d">右上角显示「渲染 fps · 每帧耗时」，超预算变黄 · 要完整诊断就在网址后面加 ?dbg=1</div></span></button>
     </div>
+    <div id="mqEmpty" class="sub" style="display:none;text-align:center;margin:16px 0 4px">
+      没有找到对应功能，换个词试试</div>
     <div class="row"><button class="btn primary" id="ok">关闭</button></div>
   `);
   $('ok').onclick=closePanel;
+  /* ☰ 菜单搜索（4.1.8）：功能项已 20+ 条，手机上要滚两三屏才找得到
+     「公式速查」这类低频入口。输入即筛，匹配标题与说明；
+     只切 display，不动 DOM 顺序，清空后原样恢复。
+     输入框里的按键由 typingIn() 放行，不会触发 1~4 选答案之类的快捷键。 */
+  const mq=$('mq');
+  if(mq){
+    const wsub=$('mWorldSub'), empty=$('mqEmpty');
+    const apply=()=>{
+      const q=mq.value.trim().toLowerCase();
+      let hitN=0;
+      panel.querySelectorAll('.menu-li').forEach(b=>{
+        const hit=!q||b.textContent.toLowerCase().includes(q);
+        b.classList.toggle('hide',!hit);
+        if(hit)hitN++;
+      });
+      /* 分组标题跟着该组有没有结果走：搜索时不该孤零零挂着一个空标题 */
+      if(wsub)wsub.style.display=worlds.some((x,i)=>{
+        const b=$('mw_'+i);return b&&!b.classList.contains('hide');
+      })?'':'none';
+      if(empty)empty.style.display=(q&&!hitN)?'':'none';
+    };
+    mq.addEventListener('input',apply);
+    mq.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){mq.value='';apply();mq.blur();e.preventDefault();return;}
+      /* 回车直接开第一条结果：搜「存档」按回车就进存档面板 */
+      if(e.key==='Enter'){
+        e.preventDefault();
+        const first=panel.querySelector('.menu-li:not(.hide)');
+        if(first)first.click();
+      }
+    });
+  }
   worlds.forEach((x,i)=>{
     const b=$('mw_'+i);
     if(b)b.onclick=()=>{
@@ -25607,6 +25727,10 @@ function showMenu(){
     closePanel();setTimeout(showMenu,60);
   };
   if(mt)mt.onclick  =()=>{closePanel();audioKick();showTeleport();};
+  /* 开场说明被压缩后，完整 12 条规则搬到了这里 */
+  const mm=$('mManual');
+  if(mm)mm.onclick=()=>{closePanel();audioKick();openPanel(blazeManualHtml());
+    const ok2=$('ok');if(ok2)ok2.onclick=closePanel;};
   const mk=$('mKeys');
   if(mk)mk.onclick  =()=>{closePanel();audioKick();showKeyHelp();};
   $('mGoal').onclick =()=>{closePanel();flashQuest(true);};

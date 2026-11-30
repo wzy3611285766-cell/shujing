@@ -128,6 +128,10 @@ function blazeLockRoomCount(diffId){
   return clamp(1+(d>=2?1:0)+(deptLevel('cmd')>=3?1:0),0,7);
 }
 
+/* 部署页「更多设置」是否展开（携带物资 / 入局条件 / 战场参数）。
+   4.1.5：首屏只留地点 + 难度 + 开打，其余折叠；展开状态跨重渲染保留。 */
+var blazeMoreOpen=false;
+
 function blazeRenderLobby(){
   const pick=BLAZE_STATE.pick||{site:'math',diff:1};
   const site=BLAZE_SITE_OF[pick.site]||BLAZE_SITES[0];
@@ -159,23 +163,28 @@ function blazeRenderLobby(){
 
   const body = blazeLobbyTab===0 ? `
     <div class="sub" style="margin-bottom:8px">选择行动地点</div>
-    <div class="bz-grid2">
+    <div class="bz-grid4">
       ${BLAZE_SITES.map(s=>`<button class="menu-li" id="bs_${s.id}" title="${esc(s.brief)}"
         style="${s.id===pick.site?'border-color:'+s.color+';background:rgba(255,255,255,.12)':''}">
         <span class="e">${s.emoji}</span>
         <span class="tx">${esc(s.name)}</span>
         <div class="d">${esc(s.sub)}</div></button>`).join('')}
     </div>
-    <div class="sub" style="margin-bottom:8px">选择难度</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+      <span style="width:76px;flex:none"></span>
+      <div class="sub" style="flex:1;margin:0">选择难度</div>
+      <button class="btn" id="bzmore" style="width:76px;flex:none;font-size:var(--fs-2xs);padding:4px 6px">
+        ${blazeMoreOpen?'▴ 收起':'⚙️ 更多'}</button>
+    </div>
     <div class="bz-grid3">
       ${BLAZE_DIFF.map(d=>`<button class="menu-li" id="bd_${d.id}" title="${esc(d.desc)}"
         style="${d.id===pick.diff?'background:linear-gradient(180deg,rgba(255,215,106,.22),rgba(255,215,106,.10));box-shadow:var(--gb-edge-hi),0 0 0 .5px rgba(255,215,106,.55),var(--gb-drop)':''}">
         <span class="e">${d.emoji}</span>
         <span class="tx">${esc(d.name)}</span>
-        <div class="d" style="color:#ffd76a">估值 ×${d.mul}</div>
-        <div class="d">🎖️${d.req} · 🎟️${d.fee}🪙</div>
+        <div class="d" style="color:#ffd76a">估值 ×${d.mul} · 🎖️${d.req} · 🎟️${d.fee}🪙</div>
         <div class="d">📦${d.crates} 👾${d.patrols} 📶${d.sig}</div></button>`).join('')}
     </div>
+    ${blazeMoreOpen?`
     <div class="sub" style="margin-bottom:8px">携带物资
       <span style="opacity:.7">（带出去就没了）</span>
       ${naked?'<span style="color:#ffd76a">（🪖 跑刀中，本次一件都不带）</span>':''}</div>
@@ -240,9 +249,11 @@ function blazeRenderLobby(){
         ${perk.length?'<br>携带加成：<b style="color:#b9f2d3">'+perk.join(' · ')+'</b>':''}
       </div>
     </div>
+    `:''}
     <div class="row bz-foot">
+      <button class="btn" id="close" style="flex:0 0 62px;font-size:var(--fs-xs)">关闭</button>
       <button class="btn" id="shop">🏪 战备采购</button>
-      <button class="btn primary" id="go" ${entReady?'':'disabled title="入局条件不满足"'}>🚀 部署行动</button>
+      <button class="btn primary" id="go"${entReady?'':' data-naked="1"'}>${entReady?'🚀 部署行动':'🪖 免费跑刀进图'}</button>
     </div>`
 
   : blazeLobbyTab===1 ? `
@@ -341,7 +352,7 @@ function blazeRenderLobby(){
           <span style="font-size:var(--fs-lg);line-height:1.1">${x[0]}</span>${x[1]}</button>`).join('')}
     </div>
     ${body}
-    <div class="row"><button class="btn" id="close">关闭</button></div>`);
+    ${blazeLobbyTab===0?'':'<div class="row"><button class="btn" id="close">关闭</button></div>'}`);
 
   const re=()=>{audioKick();blazeRenderLobby();};
   BLAZE_SITES.forEach(s=>{const b=$('bs_'+s.id);if(b)b.onclick=()=>{audioKick();BLAZE_STATE.pick.site=s.id;save();re();};});
@@ -480,18 +491,50 @@ function blazeRenderLobby(){
     },re);
   };
   $('close').onclick=()=>{closePanel();if(!BZ.active&&CUR===BLAZE)flashQuest(true);};
+  const bm=$('bzmore');
+  if(bm)bm.onclick=()=>{audioKick();blazeMoreOpen=!blazeMoreOpen;re();};
   const go=$('go');
   if(go)go.onclick=()=>{
     audioKick();
+    /* 入局条件不满足时，主按钮不再是灰的「部署行动」，而是「免费跑刀进图」：
+       新号没钱没装备，不该卡在一个点不动的按钮上。
+       跑刀只够进常规场，所以顺手把难度切到 id=1。 */
+    if(go.dataset.naked==='1'){
+      BLAZE_STATE.naked=true;
+      if(!BLAZE_STATE.pick)BLAZE_STATE.pick={site:'math',diff:1};
+      BLAZE_STATE.pick.diff=1;
+      save();
+    }
     closePanel();
     blazeDeploy();
   };
 }
 
 function blazeIntroHtml(){
+  /* 4.1.5：开场说明从 12 条压到 3 条 —— 原来的一屏半把「进入基地」
+     顶到了一屏之外，新玩家还没开打先读 1500 字。
+     完整规则一条没丢，全搬到 blazeManualHtml()（☰ 菜单 → 烽火手册）。 */
   return `
     <h2>🔥 烽火地带</h2>
     <div class="sub">搜刮 · 交火 · 活着撤离</div>
+    <div class="it-list">
+      <div class="il">🎯 <b>目标</b>：走到 📦 物资箱答题搜刮，再从 🚁 撤离点活着走出去 ——
+        <b>只有撤离成功，战利品才入账</b></div>
+      <div class="il">📶 <b>答错有代价</b>：触发警报、背包还可能掉一件、信号值 -1，归零直接被淘汰</div>
+      <div class="il">🪖 <b>首局怎么开</b>：没钱没装备也能玩 —— 基地主按钮会变成
+        <b style="color:#ffd76a">「免费跑刀进图」</b>，免行动经费，只进常规场</div>
+    </div>
+    <div class="center" style="font-size:var(--fs-xs);color:#9cc0e0;margin:10px 0 4px;line-height:1.62">
+      其余规则不用现在读：进图会边走边教，完整说明在 ☰ 菜单 →「🔥 烽火手册」</div>
+    <div class="row"><button class="btn primary" id="go">进入基地</button></div>`;
+}
+
+/* 完整手册：原版 12 条说明原样保留（内容一条不丢），
+   只是不再挡在新玩家进图之前。入口：☰ 菜单 → 烽火手册。 */
+function blazeManualHtml(){
+  return `
+    <h2>🔥 烽火手册</h2>
+    <div class="sub">完整规则 · 随时可查</div>
     <div class="it-list"><div class="il">🎖️ <b>基地</b>：走进 🎖️ 指挥部，选行动地点与难度</div><div class="il">🗺️ <b>战场</b>：边界不规则，外面是焦土禁区；建筑能进、墙穿不过、岩石挡路</div><div class="il">🔑 <b>房卡</b>：部分房间门被焊死，先在「🏪 战备采购」买卡、部署时勾选携带</div><div class="il">🗺️ <b>四个行动地点</b>：📐 零点演算场 · ⚡ 长弓变电站 · 🔥 灰烬精炼厂 · 🌿 静默培养区</div><div class="il">🎚️ <b>三档难度</b>：🟢 常规 ×1 · 🟡 中档 ×2 · 🔴 高考 ×4（物资估值倍率）</div><div class="il">🎖️ <b>入局条件</b>：战备值达标 + 交<b>行动经费</b>才放你上机 ——
       <b style="color:#ffd76a">${BLAZE_DIFF.map(d=>d.emoji+d.name+' 🎖️'+d.req+' · 🎟️'+d.fee+'🪙').join('　')}</b></div><div class="il">🪖 <b>跑刀</b>：没钱可以光着进去捡垃圾 —— 免票，但估值 ×${BLAZE_NAKED_MUL}、
       阵亡<b>零保底</b>、信号值 -1，而且<b>只够进常规场</b></div><div class="il">🔍 <b>搜</b>：走到 📦 物资箱答题，答对开出<b>物资</b>，
@@ -501,6 +544,6 @@ function blazeIntroHtml(){
       花哈夫币 + 上缴稀有物资升级（卖光了就没材料了）</div><div class="il">⚠️ <b>核心规则</b>：战利品只有<b>活着走出去</b>才入账，<b>卖掉了</b>才变成钱</div><div class="il">💱 <b>上缴</b>：仓库结晶可以转回闯关模式花</div><div class="il">🔀 <b>切模式</b>：顶部「⚔️ 闯关」回去刷题，三个模式进度分开保存
     ${IS_PC?`</div><div class="il">⌨️ <b style="color:#ffd76a">电脑端</b>：WASD 移动 · Shift 疾跑 · 点地图自动走 ·
       E 互动 · 1~4 选选项 · H 查全部键位`:''}</div></div>
-    <div class="row"><button class="btn primary" id="go">进入基地</button></div>`;
+    <div class="row"><button class="btn primary" id="ok">关闭</button></div>`;
 }
 

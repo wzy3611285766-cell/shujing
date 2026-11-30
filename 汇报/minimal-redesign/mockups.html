@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数境 · 极简改版设计稿</title>
+<style>
+:root{
+  --bg:#0A0B0E;
+  --s1:#111318;
+  --s2:#161920;
+  --tx:#E8EBF0;
+  --tx2:#8B939F;
+  --tx3:#5C636E;
+  --gold:#D9A566;
+  --gold-08:rgba(217,165,102,.08);
+  --gold-14:rgba(217,165,102,.14);
+  --line:rgba(232,236,242,.08);
+  --line-2:rgba(232,236,242,.16);
+  --green:#6FBF97;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{
+  background:#1b1e24;
+  font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  color:var(--tx);
+}
+.stage{display:flex;gap:48px;padding:48px;align-items:flex-start}
+.phone{
+  width:390px;height:844px;border-radius:32px;overflow:hidden;position:relative;
+  background:var(--bg);border:1px solid rgba(255,255,255,.12);
+  flex:0 0 auto;
+}
+.inner{position:absolute;inset:0;padding:52px 26px 26px;display:flex;flex-direction:column}
+.mono{font-family:Consolas,"SF Mono",monospace;font-variant-numeric:tabular-nums}
+.meta{font-size:11px;line-height:1.5;color:var(--tx3);letter-spacing:.08em}
+.hair{height:1px;background:var(--line);flex:0 0 auto}
+.spacer{flex:1 1 auto}
+
+/* ---------------- 1 首页 ---------------- */
+.hd{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:15px;font-weight:600;letter-spacing:.34em;color:var(--tx)}
+.sync{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx3);letter-spacing:.06em}
+.sync i{width:4px;height:4px;border-radius:2px;background:var(--gold);display:block}
+.hero{margin-top:96px}
+.hero .meta{margin-bottom:16px}
+.hero h1{font-size:34px;line-height:1.32;font-weight:600;letter-spacing:.01em}
+.hero .sub{margin-top:12px;font-size:13px;line-height:1.6;color:var(--tx2);letter-spacing:.02em}
+.btn{
+  border:0;font-family:inherit;display:flex;align-items:center;justify-content:space-between;
+  height:56px;padding:0 22px;border-radius:14px;background:var(--gold);color:#0B0C0F;
+  font-size:15px;font-weight:600;letter-spacing:.04em;width:100%;
+}
+.btn .ar{font-size:17px;font-weight:400;opacity:.75}
+.btn.sm{width:auto;min-width:132px;justify-content:center;gap:10px;height:52px;padding:0 26px}
+.home-cta{margin-top:30px}
+.rows{margin-top:38px}
+.row{height:76px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row .t{font-size:15.5px;font-weight:500;letter-spacing:.02em}
+.row .m{margin-top:5px;font-size:11.5px;color:var(--tx3);letter-spacing:.03em}
+.row .r{font-size:18px;color:var(--tx3);font-weight:300}
+.row .r.on{font-size:11.5px;color:var(--gold)}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--tx3);letter-spacing:.06em}
+.foot b{font-weight:400;color:var(--tx2)}
+.week{margin-bottom:30px}
+.week-h{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx3);letter-spacing:.14em}
+.bars{margin-top:14px;display:flex;gap:12px;align-items:flex-end;height:54px}
+.bar{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:9px;height:100%;justify-content:flex-end}
+.bar i{display:block;width:100%;max-width:14px;background:rgba(232,236,242,.13);border-radius:2px}
+.bar.on i{background:rgba(217,165,102,.75)}
+.bar em{font-style:normal;font-size:9.5px;color:var(--tx3);letter-spacing:.06em}
+.bar.on em{color:var(--tx2)}
+
+/* ---------------- 2 地图 ---------------- */
+.map-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.map-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,9,14,.62) 0%,rgba(6,9,14,.12) 20%,rgba(6,9,14,0) 34%)}
+.map-prog{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.10)}
+.map-prog i{display:block;height:100%;width:26%;background:var(--gold)}
+.map-hd{position:absolute;left:0;right:0;top:0;padding:50px 22px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.map-name b{display:block;font-size:16px;font-weight:600;letter-spacing:.06em;color:#F4F6F9;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.map-name span{display:block;margin-top:5px;font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.06em;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.map-menu{
+  width:38px;height:38px;border-radius:19px;background:rgba(8,11,17,.5);
+  border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:4px;
+  align-items:center;justify-content:center;padding:0;
+}
+.map-menu i{display:block;width:14px;height:1.5px;background:rgba(255,255,255,.85);border-radius:1px}
+.map-hint{
+  position:absolute;left:0;right:0;bottom:106px;text-align:center;
+  font-size:11.5px;color:rgba(255,255,255,.52);letter-spacing:.16em;
+  text-shadow:0 1px 4px rgba(0,0,0,.55);
+}
+.stick{
+  position:absolute;left:26px;bottom:34px;width:96px;height:96px;border-radius:48px;
+  border:1px solid rgba(255,255,255,.20);background:rgba(8,12,18,.20);
+  display:flex;align-items:center;justify-content:center;
+}
+.knob{width:36px;height:36px;border-radius:18px;background:rgba(238,242,248,.92);box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.act{
+  position:absolute;right:26px;bottom:40px;width:66px;height:66px;border-radius:33px;
+  border:0;background:#EDEFF3;color:#0B0C0E;font-family:inherit;font-size:13px;
+  font-weight:600;letter-spacing:.06em;box-shadow:0 4px 16px rgba(0,0,0,.3);
+}
+
+/* ---------------- 3 答题 ---------------- */
+.qa-top{display:flex;justify-content:space-between;align-items:center}
+.seq{font-size:12px;color:var(--tx3);letter-spacing:.1em}
+.x{font-size:16px;color:var(--tx3);font-weight:300;line-height:1}
+.prog{margin-top:16px;height:2px;background:var(--line);border-radius:1px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold)}
+.qa-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}
+.q-eyebrow{font-size:11px;color:var(--tx3);letter-spacing:.2em}
+.q-text{margin-top:16px;font-size:22px;line-height:1.62;font-weight:500;letter-spacing:.01em}
+.q-text .f{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;letter-spacing:0}
+.q-text sup{font-size:.62em;vertical-align:super;font-style:normal}
+.opts{display:flex;flex-direction:column;gap:11px;margin-bottom:26px}
+.opt{
+  height:64px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;
+  gap:16px;padding:0 18px;font-size:15.5px;color:var(--tx);letter-spacing:.01em;
+}
+.opt .k{font-size:12px;color:var(--tx3);width:12px;font-family:Consolas,monospace}
+.opt.on{border-color:rgba(217,165,102,.55);background:var(--gold-08)}
+.opt.on .k{color:var(--gold)}
+.q-foot{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
+.link{font-size:13px;color:var(--tx3);letter-spacing:.06em}
+
+/* ---------------- 4 反馈 ---------------- */
+.fb{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
+.mark{width:52px;height:52px;border-radius:26px;border:1.5px solid rgba(111,191,151,.55);display:flex;align-items:center;justify-content:center}
+.mark svg{width:22px;height:22px}
+.fb h2{margin-top:24px;font-size:29px;font-weight:600;letter-spacing:.02em}
+.fb .fb-meta{margin-top:10px;font-size:12px;color:var(--tx3);letter-spacing:.06em}
+.note{margin-top:38px;padding-left:16px;border-left:2px solid var(--line-2)}
+.note .meta{margin-bottom:8px;letter-spacing:.2em}
+.note p{font-size:14.5px;line-height:1.85;color:var(--tx2)}
+.note p b{color:var(--tx);font-weight:600}
+.fb-foot{display:flex;flex-direction:column;gap:18px;padding-bottom:4px}
+.ghost{height:46px;border:0;background:none;color:var(--tx2);font-family:inherit;font-size:13px;letter-spacing:.06em}
+
+/* ---------------- 5 错题 ---------------- */
+.wb-top{display:flex;justify-content:space-between;align-items:center;height:20px}
+.back{display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:-4px}
+.wb-title{margin-top:34px;font-size:30px;font-weight:600;letter-spacing:.02em}
+.wb-sub{margin-top:10px;font-size:12px;color:var(--tx3);letter-spacing:.04em}
+.filter{font-size:12px;color:var(--tx2);letter-spacing:.06em}
+.tabs{margin-top:30px;display:flex;gap:26px;border-bottom:1px solid var(--line)}
+.tab{padding-bottom:12px;font-size:13.5px;color:var(--tx3);letter-spacing:.04em;position:relative}
+.tab.on{color:var(--tx)}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:var(--gold)}
+.tab span{font-size:11px;color:var(--tx3);margin-left:5px}
+.glabel{margin-top:28px;font-size:11px;color:var(--tx3);letter-spacing:.16em}
+.wlist{margin-top:6px}
+.wrow{padding:17px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px}
+.wrow .mid{flex:1 1 auto;min-width:0}
+.wrow .q{font-size:14.5px;line-height:1.5;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .m{margin-top:6px;font-size:11px;color:var(--tx3);letter-spacing:.05em}
+.wrow .go{font-size:12px;color:var(--gold);letter-spacing:.06em;flex:0 0 auto}
+.wb-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);letter-spacing:.06em}
+
+/* ---------------- 6 菜单 ---------------- */
+.menu-hd{display:flex;justify-content:space-between;align-items:center;height:24px}
+.menu-list{margin-top:40px}
+.mrow{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.mrow span:first-child{font-size:16.5px;letter-spacing:.04em;color:var(--tx)}
+.mrow .m{font-size:11.5px;color:var(--tx3);letter-spacing:.05em}
+.menu-ft{margin-top:auto;padding-bottom:6px;text-align:center;font-size:11px;color:var(--tx3);letter-spacing:.1em}
+
+/* ============ 字号收口：只留 30 / 22 / 15 / 12 ============ */
+.hero h1,.fb h2,.wb-title{font-size:30px}
+.q-text{font-size:22px}
+.brand,.row .t,.opt,.mrow span:first-child,.wrow .q,.note p{font-size:15px}
+.map-name b{font-size:15px}
+.meta,.sync,.hero .sub,.q-eyebrow,.seq,.link,.ghost,.foot,.week-h,.bar em,
+.map-name span,.map-hint,.wb-sub,.filter,.glabel,.wb-foot,.menu-ft,
+.mrow .m,.tab,.tab span,.row .m,.row .r.on,.wrow .m,.q-foot,.act{font-size:12px}
+/* 形状收口：组件圆角一律 12 */
+.btn{border-radius:12px}
+.opt{border-radius:12px}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ============ 1 · 首页 ============ -->
+  <div class="phone" id="p-home">
+    <div class="inner">
+      <div class="hd">
+        <div class="brand">数境</div>
+        <div class="sync"><i></i>已同步</div>
+      </div>
+
+      <div class="hero">
+        <div class="meta">11 月 17 日 · 周二 · 连续 12 天</div>
+        <h1>继续远征</h1>
+        <div class="sub">数理群岛 · 函数之境 · 第 3 座石碑</div>
+      </div>
+
+      <button class="btn home-cta"><span>开始 · 约 6 分钟</span><span class="ar">→</span></button>
+
+      <div class="rows">
+        <div class="row">
+          <div><div class="t">探索地图</div><div class="m">四国 · 12 处未探索</div></div>
+          <div class="r">›</div>
+        </div>
+        <div class="row">
+          <div><div class="t">专项练习</div><div class="m">数学 73 专题 · 化学 41 专题</div></div>
+          <div class="r">›</div>
+        </div>
+        <div class="row">
+          <div><div class="t">复习错题</div><div class="m">今天 7 道到期</div></div>
+          <div class="r">7</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="week">
+        <div class="week-h"><span>本周</span><span>2 小时 40 分</span></div>
+        <div class="bars">
+          <div class="bar"><i style="height:34%"></i><em>一</em></div>
+          <div class="bar"><i style="height:58%"></i><em>二</em></div>
+          <div class="bar"><i style="height:22%"></i><em>三</em></div>
+          <div class="bar"><i style="height:72%"></i><em>四</em></div>
+          <div class="bar"><i style="height:46%"></i><em>五</em></div>
+          <div class="bar"><i style="height:88%"></i><em>六</em></div>
+          <div class="bar on"><i style="height:64%"></i><em>日</em></div>
+        </div>
+      </div>
+
+      <div class="foot"><span>本周 42 题 · 正确率 <b>78%</b></span><span>菜单</span></div>
+    </div>
+  </div>
+
+  <!-- ============ 2 · 地图 ============ -->
+  <div class="phone" id="p-map">
+    <img class="map-img" src="map_bg3.png" alt="">
+    <div class="map-veil"></div>
+    <div class="map-prog"><i></i></div>
+    <div class="map-hd">
+      <div class="map-name">
+        <b>数理群岛</b>
+        <span>函数之境 · 3 / 12 石碑</span>
+      </div>
+      <button class="map-menu"><i></i><i></i></button>
+    </div>
+    <div class="map-hint">按住屏幕拖动移动</div>
+    <div class="stick"><div class="knob"></div></div>
+    <button class="act">互动</button>
+  </div>
+
+  <!-- ============ 3 · 答题 ============ -->
+  <div class="phone" id="p-quiz">
+    <div class="inner">
+      <div class="qa-top"><span class="seq mono">03 / 10</span><span class="x">✕</span></div>
+      <div class="prog"><i style="width:30%"></i></div>
+
+      <div class="qa-body">
+        <div class="q-eyebrow">数学 · 函数</div>
+        <div class="q-text">函数 <span class="f">f</span>(<span class="f">x</span>) = 2<sup>x</sup> + <span class="f">x</span> − 4 的零点所在的区间是</div>
+
+        <div class="opts" style="margin-top:44px">
+          <div class="opt on"><span class="k">A</span><span>(1, 2)</span></div>
+          <div class="opt"><span class="k">B</span><span>(3, 4)</span></div>
+          <div class="opt"><span class="k">C</span><span>(2, 3)</span></div>
+          <div class="opt"><span class="k">D</span><span>(0, 1)</span></div>
+        </div>
+      </div>
+
+      <div class="q-foot"><span class="link">跳过</span><button class="btn sm">提交</button></div>
+    </div>
+  </div>
+
+  <!-- ============ 4 · 反馈 ============ -->
+  <div class="phone" id="p-fb">
+    <div class="inner">
+      <div class="qa-top"><span class="seq mono">04 / 10</span><span class="x">✕</span></div>
+      <div class="prog"><i style="width:40%"></i></div>
+
+      <div class="fb">
+        <div class="mark">
+          <svg viewBox="0 0 20 20" fill="none" stroke="#6FBF97" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>
+        </div>
+        <h2>答对了</h2>
+        <div class="fb-meta">用时 7.1 秒 · 迅捷 +2</div>
+
+        <div class="note">
+          <div class="meta">思路</div>
+          <p>把区间两端代进去：<b>f(1) = −1</b>，<b>f(2) = 2</b>。<br>两端异号，零点必在 (1, 2) 内，选 A。</p>
+        </div>
+      </div>
+
+      <div class="fb-foot">
+        <button class="ghost">查看完整解析</button>
+        <button class="btn"><span>下一题</span><span class="ar">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 5 · 错题 ============ -->
+  <div class="phone" id="p-wb">
+    <div class="inner">
+      <div class="wb-top">
+        <span class="back"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#8B939F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5L5.5 9l5.5 5.5"/></svg></span>
+        <span class="filter">筛选</span>
+      </div>
+      <div class="wb-title">错题</div>
+      <div class="wb-sub">今天 7 道到期 · 累计 46 道</div>
+
+      <div class="tabs">
+        <div class="tab on">待复习<span>7</span></div>
+        <div class="tab">已掌握<span>34</span></div>
+        <div class="tab">全部<span>46</span></div>
+      </div>
+
+      <div class="glabel">今天</div>
+      <div class="wlist">
+        <div class="wrow">
+          <div class="mid"><div class="q">已知 f(x) 在 R 上单调递增，且 f(1)=0…</div><div class="m">数学 · 函数 · 错 2 次</div></div>
+          <div class="go">再做</div>
+        </div>
+        <div class="wrow">
+          <div class="mid"><div class="q">3Cu + 8HNO₃(稀) 反应中转移电子数…</div><div class="m">化学 · 氧化还原 · 错 1 次</div></div>
+          <div class="go">再做</div>
+        </div>
+        <div class="wrow">
+          <div class="mid"><div class="q">一物体沿斜面下滑，摩擦力做功为…</div><div class="m">物理 · 力学 · 错 3 次</div></div>
+          <div class="go">再做</div>
+        </div>
+        <div class="wrow">
+          <div class="mid"><div class="q">数列 {aₙ} 满足 aₙ₊₁ = 2aₙ + 1…</div><div class="m">数学 · 数列 · 错 1 次</div></div>
+          <div class="go">再做</div>
+        </div>
+        <div class="wrow">
+          <div class="mid"><div class="q">原电池中电子流向与离子迁移方向…</div><div class="m">化学 · 电化学 · 错 1 次</div></div>
+          <div class="go">再做</div>
+        </div>
+        <div class="wrow">
+          <div class="mid"><div class="q">一对相对性状杂合子自交，子代性状分离比…</div><div class="m">生物 · 遗传 · 错 2 次</div></div>
+          <div class="go">再做</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="wb-foot"><span>最近复习 11 月 16 日</span><span>共 4 页</span></div>
+    </div>
+  </div>
+
+  <!-- ============ 6 · 菜单 ============ -->
+  <div class="phone" id="p-menu">
+    <div class="inner">
+      <div class="menu-hd"><span class="meta">菜单</span><span class="x">✕</span></div>
+
+      <div class="menu-list">
+        <div class="mrow"><span>图鉴</span><span class="m">0 / 1</span></div>
+        <div class="mrow"><span>时空交易所</span><span class="m">0 张券</span></div>
+        <div class="mrow"><span>自习室</span><span class="m">薄弱项 3 个</span></div>
+        <div class="mrow"><span>母题阶梯</span><span class="m">11 个模型</span></div>
+        <div class="mrow"><span>练枪场</span><span class="m">73 个专题</span></div>
+        <div class="mrow"><span>学习报告</span><span class="m">本周 42 题</span></div>
+        <div class="mrow"><span>公式速查</span><span class="m">14 域</span></div>
+        <div class="mrow"><span>设置</span><span class="m">音效 开</span></div>
+      </div>
+
+      <div class="menu-ft">数境 4.2.0 · 云端已同步</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

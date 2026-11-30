@@ -281,7 +281,7 @@ function blazeFinish(ok,reason){
       · 累计撤离 ${BLAZE_STATE.bstat.exfil|0} 次 / 阵亡 ${BLAZE_STATE.bstat.wipe|0} 次
     </div>
     <div class="row bz-foot">
-      ${ok&&bag.length?`<button class="btn" id="trade">💱 去交易站卖掉</button>`:''}
+      ${ok&&bag.length?`<button class="btn" id="trade">💱 去卖货</button>`:''}
       <button class="btn" id="again">🚀 再部署一次</button>
       <button class="btn primary" id="home">🎖️ 回基地</button>
     </div>`);

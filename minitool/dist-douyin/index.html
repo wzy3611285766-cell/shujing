@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0d1b2a">
 <title>数境：搜打撤</title>
 <!-- 版本历史已外置：完整记录见根目录 CHANGELOG.md -->
-<!-- build: minitool v4.1.7 · 2026-11-08 09:24 · 本应用离线包 -->
+<!-- build: minitool v4.1.7 · 2026-11-30 17:18 · 本应用离线包 -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -263,8 +263,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2a;
     "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;
   font-size:var(--fs-md);
   touch-action:pan-y;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
-/* 世界地图的手势由 canvas 自己的 touch-action:none 挡住，不必再罩一层 */
-#app{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;height:100vh;height:100dvh;overflow:hidden;
+/* 世界地图的手势由 canvas 自己的 touch-action:none 挡住，不必再罩一层。
+   未发布版：overflow 从 hidden 改成 clip —— hidden 仍是"可编程滚动的容器"，
+   而战场上的实体层（.ent）会甩到屏幕右侧之外，把 #app 的可滚宽度撑到
+   世界宽度；面板一开，设备为了露出某个元素顺手把 #app 横向滚了 33~42px，
+   于是整块面板连带地图一起左移、左右两边被裁掉（实测撤离结算页最明显）。
+   clip 不产生滚动容器，从根上堵住这条；老设备不认 clip 时退回 hidden。 */
+#app{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;height:100vh;height:100dvh;overflow:hidden;overflow:clip;
   touch-action:pan-y;overscroll-behavior:none}
 /* 世界层那两块画布自己吃手势（摇杆要靠它拖）。
    ⚠️ 这条以前是 `canvas{...}` 按元素名写的 —— 面板里的画布（战术地图 #tacCv）
@@ -362,6 +367,13 @@ body.upbar-on #modal{top:var(--upH)}
    只露首字（基 / 常 / 攻），颜色本身仍区分档位。 */
 #diffChip{flex:0 0 auto;width:calc(var(--fs-xs) + var(--pad) * 2);padding-left:0;padding-right:0;justify-content:center;overflow:hidden}
 #diffChip .txt{display:block;width:1.05em;overflow:hidden;white-space:nowrap;text-align:center}
+/* 未发布版：信号值不许被挤掉。战斗里「常规 · 信…」这种省略号等于把血量藏起来 ——
+   这一格是状态读数，不是可牺牲的装饰，宽度锁死在内容上；
+   位置 / 背包那两格本来就有省略号兜底，让它们去让位。 */
+#diffChip{flex:none}
+/* 窄屏顶栏三格放不下「分区 + 栅格」：栅格坐标是给报点用的，手机上先让位，
+   留完整的分区名（信号、背包同理都不许被省略号吃掉）。 */
+@media (max-width:600px){#regionChip .gd{display:none}}
 /* ---- iOS 玻璃胶囊按钮（.btn 族，照搬工作台）----
    结构 = 半透明玻璃底面 + backdrop 模糊 + 发丝描边 + 顶部高光 + 镜面渐变层
    按下 = 轻微缩小 + 下沉内阴影 + 高光收敛（iOS 的「压下去」） */
@@ -990,21 +1002,32 @@ body.pc #stick.active{opacity:1}
          卡片重复一遍只会把网格撑回长条）
      · 底部「战备采购 / 部署行动」吸底，滚到哪儿都能按
    ================================================================ */
-.bz-grid2,.bz-grid3{display:grid;gap:7px;margin-bottom:12px}
+.bz-grid2,.bz-grid3,.bz-grid4{display:grid;gap:7px;margin-bottom:10px}
 .bz-grid2{grid-template-columns:1fr 1fr}
 .bz-grid3{grid-template-columns:repeat(3,1fr)}
+/* 4.1.5：行动地点由 2×2 改成一行 4 张 —— 部署页首屏只留地点/难度/开打，
+   2×2 会把难度和主按钮顶到折叠线以下 */
+.bz-grid4{grid-template-columns:repeat(4,1fr)}
+
+@media (max-width:600px){.bz-grid4{grid-template-columns:1fr 1fr}}
 /* 网格里的小卡改成竖排：图标 / 名称 / 备注三行，比横排长条矮一半 */
-.bz-grid2 .menu-li,.bz-grid3 .menu-li{
+.bz-grid2 .menu-li,.bz-grid3 .menu-li,.bz-grid4 .menu-li{
   width:100%;flex-direction:column;align-items:flex-start;gap:2px;
   padding:9px 10px;text-align:left;min-width:0}
-.bz-grid2 .menu-li .e,.bz-grid3 .menu-li .e{
+.bz-grid2 .menu-li .e,.bz-grid3 .menu-li .e,.bz-grid4 .menu-li .e{
   font-size:var(--fs-lg);width:auto;text-align:left;line-height:1.1;margin-bottom:1px}
-.bz-grid2 .menu-li .tx,.bz-grid3 .menu-li .tx{
+.bz-grid2 .menu-li .tx,.bz-grid3 .menu-li .tx,.bz-grid4 .menu-li .tx{
   width:100%;font-size:var(--fs-sm);font-weight:700;line-height:1.28;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bz-grid2 .menu-li .d,.bz-grid3 .menu-li .d{
+.bz-grid2 .menu-li .d,.bz-grid3 .menu-li .d,.bz-grid4 .menu-li .d{
   font-size:var(--fs-2xs);line-height:1.35;margin-top:1px;width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 4.1.5：窄屏三列卡只有 ~95px 文字宽度，难度卡那行「估值 / 奖章 / 门票」
+   写满会被省略号吃掉最后一段（正好是入场经费）。窄屏改成允许折行，
+   宁可卡片高一行，也不让价格消失。 */
+@media (max-width:600px){
+  .bz-grid3 .menu-li .d{white-space:normal;overflow:visible;text-overflow:clip}
+}
 /* 携带中的装备：整张卡片点亮，扫一眼就知道带了哪几件 */
 .bz-grid3 .menu-li.on{
   background:linear-gradient(180deg,rgba(52,199,123,.20),rgba(52,199,123,.08));
@@ -1127,6 +1150,15 @@ body.pc #stick.active{opacity:1}
 .menu-li .e{font-size:var(--fs-2xl);width:1.3em;text-align:center;flex:none;line-height:1}
 .menu-li .tx{min-width:0;flex:1}
 .menu-li .d{color:#9cc0e0;font-size:var(--fs-xs);font-weight:600;margin-top:2px;line-height:1.4}
+/* ☰ 菜单搜索（4.1.8）：功能项 20+ 条，手机上要滚两三屏才找得到低频入口。
+   输入即筛；隐藏只加 .hide，不动 DOM 顺序，清空后原样回来。 */
+.menu-q{width:100%;margin:6px 0 10px;padding:10px 13px;border-radius:12px;
+  border:1px solid rgba(234,244,255,.16);background:rgba(255,255,255,.06);
+  color:#eaf4ff;font-size:var(--fs-md);font-family:inherit;font-weight:600;
+  -webkit-appearance:none;appearance:none}
+.menu-q::placeholder{color:#7d94ab;font-weight:500}
+.menu-q:focus{outline:none;border-color:rgba(255,215,106,.55);background:rgba(255,255,255,.09)}
+.menu-li.hide{display:none}
 
 /* 稀有度徽标（烽火物资） */
 .rar{display:inline-block;border-radius:999px;padding:2px 9px;font-size:var(--fs-xs);
@@ -1940,18 +1972,25 @@ x-inp, x-txt{display:none!important}
       <button class="news-x" id="newsX" aria-label="关闭公告">✕</button>
 
       <div class="news-hero">
-        <span class="news-badge">📣 版本更新 · v4.1.5</span>
-        <div class="news-title">把吵闹收掉：顶栏换了一副模样</div>
-        <div class="news-sub">单色图标 · 中央只留一条提示 · 玩法一点没动</div>
+        <span class="news-badge">📣 版本更新 · v4.1.7</span>
+        <div class="news-title">金色只留给能按下去的那一下</div>
+        <div class="news-sub">顺手把界面上那些喊话也收掉了 · 玩法一点没动</div>
       </div>
 
       <div class="news-body">
         <div class="news-sec">
-          <div class="news-sec-h">本次更新</div>
-          <div class="news-li"><span class="e">▫️</span><span>顶栏那排键换成<b>单色线性图标</b>：不再依赖彩色 emoji 字体 —— 旧安卓、平板、各种容器里都不会再糊成几粒色块</span></div>
-          <div class="news-li"><span class="e">▫️</span><span>进场那两秒<b>只留一条提示</b>：以前横幅、目标条、操作提示三层叠在屏幕中央，谁也没读完；现在排队，横幅说完才轮到目标条</span></div>
-          <div class="news-li"><span class="e">▫️</span><span>标题底下一层<b>柔光晕</b>：地图上的指挥部、物资箱标签不再从字缝里透出来</span></div>
-          <div class="news-li"><span class="e">🔁</span><span><b>玩法、题库、存档一律没动</b>：这版只动了顶栏的形与中央的秩序</span></div>
+          <div class="news-sec-h">4.1.7 · 一屏只准一处金</div>
+          <div class="news-li"><span class="e">🟡</span><span><b>屏幕上那些金色数字全变冷白了</b>：结晶数、难度档位、摇杆激活时的边、目标条里的关键词 —— 这些是<b>状态</b>，不是在叫你按下去，就不该用最抢眼的颜色</span></div>
+          <div class="news-li"><span class="e">🟢</span><span><b>金色现在只剩三处</b>：主按钮 / 面板确认键、右下那颗<b>互动键</b>、选中的页签与键盘焦点圈。基地画面上亮着的，就是你此刻真能按的那几下</span></div>
+          <div class="news-li"><span class="e">🔴</span><span>难度档位里只保留<b>「高考」那档的红</b> —— 那是危险提示，不是强调</span></div>
+        </div>
+        <div class="news-sec">
+          <div class="news-sec-h">4.1.6 · 话少一点</div>
+          <div class="news-li"><span class="e">💬</span><span><b>答题反馈不再喊</b>：原来写「答对！用时 3.2 秒（迅捷 +1）（思路对路 +2） · 获得 12 🪙」—— 一个感叹号、两层括号、三种分隔符；现在统一成 <b>「答对 · 用时 3.2 秒 · 迅捷 +1 · 思路对路 +2 · 结晶 +12」</b></span></div>
+          <div class="news-li"><span class="e">🚫</span><span><b>删掉两句纯鼓励</b>：「连对 N 题，手感正好」「继续上路吧！」—— 答对了不需要有人替你高兴，改成陈述句「这一轮手感不错」</span></div>
+          <div class="news-li"><span class="e">🧾</span><span><b>规则说明只留必要的</b>：练枪答错原来三条否定并列（不扣结晶、不降档、不算失败），现在一行说完；石碑失败也不再先劝「别灰心」，直接给下一步</span></div>
+          <div class="news-li"><span class="e">🏅</span><span><b>里程碑面板去掉口号</b>：「收服成功！」→「收服成功」、「太棒了」→「好」；奖励一律写「结晶 25」，不再用金币图标代替</span></div>
+          <div class="news-li"><span class="e">🧹</span><span>题干、解析、卷宗正文<b>一个字没改</b> —— 那是讲解语气，不是界面噪音</span></div>
         </div>
       </div>
 

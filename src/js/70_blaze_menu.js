@@ -275,8 +275,10 @@ function showMenu(){
   openPanel(`
     <h2>☰ 菜单</h2>
     <div class="sub">${head}${verTag}</div>
+    <input id="mq" class="menu-q" type="search" placeholder="🔍 搜索功能：错题 / 公式 / 存档 / 全屏…"
+      autocomplete="off" spellcheck="false" enterkeyhint="go">
     ${showWb&&dueN?`<div class="menu-list" style="margin-bottom:12px">${mWbHtml}</div>`:''}
-    <div class="sub" style="text-align:left;margin:2px 0 8px">切换世界（四个模式进度分开存）</div>
+    <div class="sub" id="mWorldSub" style="text-align:left;margin:2px 0 8px">切换世界（四个模式进度分开存）</div>
     <div class="menu-list" style="margin-bottom:14px">${wlist}</div>
     <div class="menu-list">
       <button class="menu-li" id="mDex"><span class="e">${dE}</span>
@@ -299,6 +301,8 @@ function showMenu(){
       ${showWb&&!dueN?mWbHtml:''}
       ${!bz?`<button class="menu-li" id="mFormula"><span class="e">📐</span>
         <span class="tx">公式速查<div class="d">十四个域的核心公式，考前扫一眼</div></span></button>`:''}
+      ${bz?`<button class="menu-li" id="mManual"><span class="e">📖</span>
+        <span class="tx">烽火手册<div class="d">完整规则：入局条件 · 跑刀 · 信号 · 背包 · 撤离 · 特勤处</div></span></button>`:''}
       ${bz?`<button class="menu-li" id="mTac"><span class="e">🗺️</span>
         <span class="tx">战术地图<div class="d">整张战场平面图：分区 · 道路 · 撤离点 · 搜刮进度</div></span></button>`:''}
       ${bz?`<button class="menu-li" id="mClean"><span class="e">🎛️</span>
@@ -330,9 +334,43 @@ function showMenu(){
       <button class="menu-li" id="mFps"><span class="e">${fpsOn?'📊':'📉'}</span>
         <span class="tx">帧率角标：${fpsOn?'开':'关'}<div class="d">右上角显示「渲染 fps · 每帧耗时」，超预算变黄 · 要完整诊断就在网址后面加 ?dbg=1</div></span></button>
     </div>
+    <div id="mqEmpty" class="sub" style="display:none;text-align:center;margin:16px 0 4px">
+      没有找到对应功能，换个词试试</div>
     <div class="row"><button class="btn primary" id="ok">关闭</button></div>
   `);
   $('ok').onclick=closePanel;
+  /* ☰ 菜单搜索（4.1.8）：功能项已 20+ 条，手机上要滚两三屏才找得到
+     「公式速查」这类低频入口。输入即筛，匹配标题与说明；
+     只切 display，不动 DOM 顺序，清空后原样恢复。
+     输入框里的按键由 typingIn() 放行，不会触发 1~4 选答案之类的快捷键。 */
+  const mq=$('mq');
+  if(mq){
+    const wsub=$('mWorldSub'), empty=$('mqEmpty');
+    const apply=()=>{
+      const q=mq.value.trim().toLowerCase();
+      let hitN=0;
+      panel.querySelectorAll('.menu-li').forEach(b=>{
+        const hit=!q||b.textContent.toLowerCase().includes(q);
+        b.classList.toggle('hide',!hit);
+        if(hit)hitN++;
+      });
+      /* 分组标题跟着该组有没有结果走：搜索时不该孤零零挂着一个空标题 */
+      if(wsub)wsub.style.display=worlds.some((x,i)=>{
+        const b=$('mw_'+i);return b&&!b.classList.contains('hide');
+      })?'':'none';
+      if(empty)empty.style.display=(q&&!hitN)?'':'none';
+    };
+    mq.addEventListener('input',apply);
+    mq.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){mq.value='';apply();mq.blur();e.preventDefault();return;}
+      /* 回车直接开第一条结果：搜「存档」按回车就进存档面板 */
+      if(e.key==='Enter'){
+        e.preventDefault();
+        const first=panel.querySelector('.menu-li:not(.hide)');
+        if(first)first.click();
+      }
+    });
+  }
   worlds.forEach((x,i)=>{
     const b=$('mw_'+i);
     if(b)b.onclick=()=>{
@@ -370,6 +408,10 @@ function showMenu(){
     closePanel();setTimeout(showMenu,60);
   };
   if(mt)mt.onclick  =()=>{closePanel();audioKick();showTeleport();};
+  /* 开场说明被压缩后，完整 12 条规则搬到了这里 */
+  const mm=$('mManual');
+  if(mm)mm.onclick=()=>{closePanel();audioKick();openPanel(blazeManualHtml());
+    const ok2=$('ok');if(ok2)ok2.onclick=closePanel;};
   const mk=$('mKeys');
   if(mk)mk.onclick  =()=>{closePanel();audioKick();showKeyHelp();};
   $('mGoal').onclick =()=>{closePanel();flashQuest(true);};
